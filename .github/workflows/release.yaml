@@ -13,6 +13,10 @@ jobs:
         fetch-depth: 1
      - name: Install build tools
        run: sudo apt install build-essential flex bison libssl-dev libelf-dev bc gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu
+     - name: Configure (aarch64, 64 KiB)
+       run: ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- make O=.build/arm64-64k ch_defconfig ch_64k.config
+     - name: Build (aarch64, 64 KiB)
+       run: ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- make O=.build/arm64-64k -j "$(nproc)" Image.gz
      - name: Configure (aarch64)
        run: ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- make ch_defconfig
      - name: Build (aarch64)
@@ -74,6 +78,26 @@ jobs:
          upload_url: ${{ steps.create_release.outputs.upload_url }}
          asset_path: arch/arm64/boot/Image
          asset_name: Image-arm64
+         asset_content_type: application/octet-stream
+     - name: Upload 64KiB Image.gz for aarch64
+       if: github.event_name == 'create'
+       uses: actions/upload-release-asset@v1
+       env:
+         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+       with:
+         upload_url: ${{ steps.create_release.outputs.upload_url }}
+         asset_path: .build/arm64-64k/arch/arm64/boot/Image.gz
+         asset_name: Image-arm64-64k.gz
+         asset_content_type: application/octet-stream
+     - name: Upload 64KiB Image for aarch64
+       if: github.event_name == 'create'
+       uses: actions/upload-release-asset@v1
+       env:
+         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+       with:
+         upload_url: ${{ steps.create_release.outputs.upload_url }}
+         asset_path: .build/arm64-64k/arch/arm64/boot/Image
+         asset_name: Image-arm64-64k
          asset_content_type: application/octet-stream
      - name: Upload Image.gz for riscv64
        if: github.event_name == 'create'
